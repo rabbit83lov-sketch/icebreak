@@ -238,6 +238,7 @@
         <button class="btn btn-dark btn-lg" data-act="reset">🔄 새 판 준비 (점수 초기화)</button>
       </div>
     </div>
+    <p id="remoteWarn" class="warn hidden">⚠️ 메인 스크린과 연결되지 않았어요. 메인 스크린 PC에서 이 페이지가 열려 있는지, 리모컨 QR을 그 화면에서 찍었는지 확인해 주세요.</p>
     <div class="card">
       <div style="font-weight:800;margin-bottom:8px">📊 실시간 현황 <span class="muted" id="remoteCount" style="font-weight:600;font-size:0.85rem"></span></div>
       <div id="remoteLive"></div>
@@ -848,7 +849,7 @@ let KS = {}, curView = null, scroll = 0, speed = 60, goScroll = null, lastT = pe
 const stage = $('stage');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function viewData(){ return demo ? { state:demo.state, players:demo.players } : { state:S(), players:Store.tree.players || {} }; }
+function viewData(){ if (demo && !counting && demo.state.phase !== 'countdown' && Store.tree.state && Store.tree.state.phase === 'countdown') { clearInterval(demo.timer); demo = null; builtKey = ''; raceEndAt = 0; $('resultModal').classList.add('hidden'); } return demo ? { state:demo.state, players:demo.players } : { state:S(), players:Store.tree.players || {} }; }
 
 function buildBoard(st){
   const key = st.mode + st.teamCount;
@@ -988,7 +989,7 @@ function renderScreen(){
     if (st.phase === 'finished' && resultShownFor !== 'r' + st.round) { resultShownFor = 'r' + st.round; setTimeout(() => showResult(computeView(viewData())), 1500); }
     if (st.phase === 'lobby') raceEndAt = 0;
   }
-  if (demo && st.phase === 'racing' && Date.now() >= raceEndAt) { demo.state.phase = 'finished'; clearInterval(demo.timer); renderScreen(); setTimeout(() => showResult(computeView(viewData())), 1500); }
+  if (demo && st.phase === 'racing' && Date.now() >= raceEndAt) { demo.state.phase = 'finished'; clearInterval(demo.timer); renderScreen(); setTimeout(() => { showResult(computeView(viewData())); demo = null; builtKey = ''; raceEndAt = 0; lastPhase = null; }, 1500); }
 }
 
 function puff(x, y, s, hot){
@@ -1149,6 +1150,7 @@ function renderRemote(){
   if (st.phase === 'racing') t = st.endAt ? Math.max(0, Math.ceil((st.endAt - Date.now())/1000)) + '초' : '진행 중';
   $('remoteTimer').textContent = t;
   $('remoteCount').textContent = `· 접속 ${v.all.length}명`;
+  $('remoteWarn').classList.toggle('hidden', !(Net.role === 'client' && !(Net.host && Net.host.open)));
   const max = Math.max(1, ...v.teams.map(x => x.score));
   $('remoteLive').innerHTML = v.teams.map(x => `<div class="live-row"><span style="width:92px;color:${x.color}">${x.name.split(' ')[0]} ${x.short}</span><span class="live-bar"><i style="width:${x.score/max*100}%;background:${x.color}"></i></span><span style="width:84px;text-align:right">${fmtScore(x.score, st.metric)} · ${x.joined}명</span></div>`).join('');
 }
