@@ -66,7 +66,7 @@ footer button{min-height:48px;padding:8px 18px;border:2px solid var(--line);bord
 const $=i=>document.getElementById(i);
 const F={ // k:이름, ex:예시, op:고르기, ch:빠른 선택
  job:{k:'꿈꾸는 직업',ex:'수의사'},
- act:{k:'무엇을 하는 모습?',b:'무엇을 하는',ex:'동물병원에서 강아지를 진료하는',hint:'"~하는"으로 끝나게 써요'},
+ act:{k:'무엇을 하는 모습? (~하는)',b:'무엇을 하는',ex:'동물병원에서 강아지를 진료하는'},
  trait:{k:'나는 무엇이 많은 사람?',b:'나의 특징',ex:'호기심'},
  like:{k:'관심 있는 것',ex:'동물'},
  face:{k:'얼굴 모양',op:['동그란','갸름한','긴']},
@@ -130,7 +130,7 @@ function draw(){
  $('form').innerHTML=p.f.map(k=>{const f=F[k];
   if(f.op)return`<div role="group" aria-label="${f.k}"><label>${f.k}</label>${btns(k,f.op)}</div>`;
   if(f.se)return`<div><label for="f-${k}">${f.k}</label><select id="f-${k}" data-k="${k}"><option value="">고르기</option>${R.map(r=>`<option>${r}</option>`).join('')}</select></div>`;
-  return`<div><label for="f-${k}">${f.k}</label><input id="f-${k}" data-k="${k}" maxlength="50" autocomplete="off" placeholder="예: ${f.ex}${f.hint?' ('+f.hint+')':''}">${f.ch?btns(k,f.ch):''}</div>`}).join('');
+  return`<div><label for="f-${k}">${f.k}</label><input id="f-${k}" data-k="${k}" maxlength="50" autocomplete="off" placeholder="예: ${f.ex}">${f.ch?btns(k,f.ch):''}</div>`}).join('');
  for(const e of $('form').querySelectorAll('input,select'))e.value=v[e.dataset.k]||'';
  show();
 }
