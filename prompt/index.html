@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 프롬프트 복사기</title>
+<meta name="claude:search" content="중학생이 AI 수업에서 쓰는 프롬프트 복사 도구. 빈칸을 채우면 문장이 바로 완성되고, 버튼을 누르면 복사된다. 표정·의상 추천, 실천 미션, 미래 프사, 그림 고치기, 공식 연습, 직업 추천의 여섯 가지 프롬프트가 있다. 빨강과 노랑의 밝은 화면. 프롬프트 빌더, 프롬프트 모음.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1413);--ink:light-dark(#2a1a17,#fbeeea);--sub:light-dark(#6d5550,#cdb3ac);--red:light-dark(#d93a26,#b52d1c);--yel:#ffd23f;--pale:light-dark(#fff3c9,#3a2d10);--line:light-dark(#b9a19b,#77605a);--fill:light-dark(#c22f1d,#ff9c8b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,nav a,.copy{font-family:Jua,'Noto Sans KR',sans-serif;font-weight:400}
+.w{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2b6cf0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff}
+header .w{display:flex;align-items:end;justify-content:space-between;gap:16px;padding-top:22px}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.1;margin:0}
+header p{margin:8px 0 20px}
+header svg{width:clamp(92px,17vw,150px);flex:none;display:block}
+nav{background:var(--yel);position:sticky;top:0;z-index:2}
+nav .w{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;color:#2a1a17;text-decoration:none;padding:9px 14px;min-height:44px;border-radius:22px;font-size:18px}
+nav a[aria-current]{background:#2a1a17;color:#fff}
+</style>
+<header><div class="w"><div><h1>AI 프롬프트 복사기</h1><p>빈칸을 채우고, 누르면 복사돼요.</p></div>
+<svg viewBox="0 0 150 120" aria-hidden="true"><path d="M75 6v18" stroke="#fff" stroke-width="5"/><circle cx="75" cy="9" r="8" fill="#ffd23f"/><rect x="8" y="52" width="16" height="34" rx="7" fill="#ffd23f"/><rect x="126" y="52" width="16" height="34" rx="7" fill="#ffd23f"/><rect x="20" y="24" width="110" height="82" rx="26" fill="#fff"/><path d="M130 62v18a26 26 0 0 1-26 26H46a26 26 0 0 1-24-16c50 10 88 0 108-28z" fill="#f3d9d3"/><rect x="34" y="40" width="82" height="46" rx="18" fill="#2a1a17"/><circle cx="57" cy="60" r="7" fill="#ffd23f"/><circle cx="93" cy="60" r="7" fill="#ffd23f"/><path d="M66 71q9 8 18 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M42 120c0-9 10-14 33-14s33 5 33 14z" fill="#fff"/></svg></div></header>
+<nav aria-label="프롬프트 고르기"><div class="w" id="nav"></div></nav>
+<style>
+main{padding-block:26px 40px}
+h2{font-size:clamp(26px,4.5vw,36px);line-height:1.2;margin:0}
+.why{margin:4px 0 20px;color:var(--sub)}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+#form{display:grid;gap:15px}
+label{font-weight:700;display:block;margin-bottom:5px}
+input,select{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px}
+option{background:var(--bg)}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch button{min-height:44px;padding:6px 15px;border:2px solid var(--line);border-radius:22px;background:none;cursor:pointer}
+.ch button[aria-pressed=true]{background:#ffd23f;border-color:#ffd23f;color:#2a1a17;font-weight:700}
+input+.ch{margin-top:8px}
+.out{background:var(--pale);border-radius:20px;padding:20px;position:sticky;top:76px}
+#text{white-space:pre-wrap;font-size:17px;line-height:1.75;user-select:text}
+#text b{color:var(--fill)}#text mark{background:#ffd23f;color:#2a1a17;border-radius:6px;padding:1px 6px}
+.copy{width:100%;min-height:60px;margin-top:16px;border:0;border-radius:16px;background:var(--red);color:#fff;font-size:24px;cursor:pointer}
+.copy.ok{background:#1f6b3a}
+#msg{min-height:26px;margin:8px 0 0;font-size:15px}
+.ai{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ai a{flex:1 1 130px;text-align:center;color:inherit;border:2px solid var(--line);border-radius:12px;padding:9px;min-height:44px;font-weight:700;text-decoration:none}
+footer{border-top:2px solid var(--line);padding-block:18px 34px}
+footer .w{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+footer p{margin:0;flex:1 1 280px}
+footer button{min-height:48px;padding:8px 18px;border:2px solid var(--line);border-radius:12px;background:none;font-weight:700;cursor:pointer}
+@media(max-width:680px){.g{grid-template-columns:minmax(0,1fr);gap:20px}.out{position:static}}
+</style>
+<main class="w"><h2 id="h"></h2><p class="why" id="why"></p>
+<div class="g"><div id="form"></div>
+<div class="out"><div id="text"></div><button class="copy" id="copy" type="button">눌러서 복사하기</button><p id="msg" role="status"></p>
+<div class="ai"><a href="https://gemini.google.com/app" target="_blank" rel="noopener">제미나이 열기</a><a href="https://chatgpt.com/" target="_blank" rel="noopener">챗GPT 열기</a></div></div></div></main>
+<footer><div class="w"><p>이름, 학교, 전화번호는 쓰지 않아요. 짝과 함께 쓴다면 차례가 바뀔 때 지워 주세요.</p><button type="button" id="reset">다음 친구 차례 (모두 지우기)</button></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const F={ // k:이름, ex:예시, op:고르기, ch:빠른 선택
+ job:{k:'꿈꾸는 직업',ex:'수의사'},
+ act:{k:'무엇을 하는 모습?',b:'무엇을 하는',ex:'동물병원에서 강아지를 진료하는',hint:'"~하는"으로 끝나게 써요'},
+ trait:{k:'나는 무엇이 많은 사람?',b:'나의 특징',ex:'호기심'},
+ like:{k:'관심 있는 것',ex:'동물'},
+ face:{k:'얼굴 모양',op:['동그란','갸름한','긴']},
+ eye:{k:'눈',op:['큰','보통','작은']},
+ hair:{k:'머리',op:['짧은 머리','단발머리','긴 머리']},
+ mood:{k:'표정',op:['활짝 웃는','장난스러운','차분한']},
+ wear:{k:'입고 있는 옷',ex:'발자국 무늬 수술복'},
+ mission:{k:'나의 실천 미션',ex:'일주일에 한 번 동물 책 읽기'},
+ fix:{k:'어떻게 바꿀까?',b:'바꾸고 싶은 곳',ex:'머리를 더 짧게',ch:['머리를 더 짧게','표정을 더 밝게','옷 색깔을 파란색으로','배경을 우주로','얼굴이 더 크게 보이게']},
+ role:{k:'AI의 역할',ex:'중학교 과학 선생님'},
+ topic:{k:'알고 싶은 것',ex:'지구온난화의 원인'},
+ c1:{k:'흥미 유형 1순위',se:1},c2:{k:'흥미 유형 2순위',se:1}};
+const R=['R 현실형','I 탐구형','A 예술형','S 사회형','E 진취형','C 관습형'];
+const P=[
+ {n:'표정·의상',h:'표정과 의상 추천받기',w:'미래의 내가 어떤 표정으로 무엇을 입을지 물어봐요.',f:['job','act'],t:`나는 미래의 {job:이/가} 되고 싶어.
+내가 {act} 모습을 3D 애니메이션 캐릭터 스타일로 그리고 싶은데,
+어떤 표정과 옷을 입으면 좋을지 추천해 줘.`},
+ {n:'실천 미션',h:'실천 미션 추천받기',w:'추천받은 세 가지 중 진짜 할 수 있는 하나를 골라요.',f:['job'],t:`내가 멋진 {job:이/가} 되기 위해,
+지금 당장 일상에서 실천할 수 있는
+재미있는 미션 3가지를 추천해 줘!`},
+ {n:'미래 프사',h:'미래의 내 프사 만들기',w:'앞에서 쓴 내용은 자동으로 들어와요.',f:['job','act','wear','mission','trait','like','face','eye','hair','mood'],t:`10년 후 {job:이/가} 된 내 모습을 프로필 사진으로 그려 줘.
+나는 {trait:이/가} 많고 {like}에 관심이 있어.
+내 얼굴은 {face} 모양이고, 눈은 {eye} 편이야.
+머리는 {hair}이고, 표정은 {mood} 모습이야.
+옷은 {wear:을/를} 입고, {act} 모습으로 그려 줘.
+내 실천 미션인 '{mission}'에 필요한 물건도 옆에 그려 줘.
+3D 애니메이션 캐릭터 스타일로, 글자는 넣지 말아 줘.`},
+ {n:'그림 고치기',h:'마음에 안 드는 곳 고치기',w:'그림이 나온 대화창에 이어서 붙여 넣어요.',f:['fix'],t:`방금 그림에서 {fix} 바꿔 줘.
+나머지는 그대로 유지해 줘.`},
+ {n:'공식 연습',h:'역할 + 임무 + 형식 연습',w:'AI에게 역할을 주고, 할 일과 모양을 정해 줘요.',f:['role','topic'],t:`너는 {role:이야/야}.
+{topic:을/를} 3가지로 요약해 줘.
+중학생이 이해하기 쉽게 표로 정리해 줘.`},
+ {n:'직업 추천',h:'나에게 맞는 직업 추천받기',w:'역할, 임무, 맥락, 조건, 형식이 모두 들어 있어요.',f:['c1','c2','trait','like'],t:`너는 진로 상담 전문가야.
+나에게 어울리는 미래 직업 3가지를 추천해 줘.
+내 흥미 유형은 1순위 {c1}, 2순위 {c2}이고,
+나는 {trait:이/가} 많고 {like}에 관심이 있어.
+이 내용을 바탕으로,
+중학생이 이해하기 쉬운 따뜻한 말투로,
+직업별 장단점을 비교하는 표로 만들어 줘.`}];
+let v={},cur=0,old=null,timer;
+const KEY='prompt-copier';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch{}};
+const josa=(s,j)=>{const[a,b]=j.split('/'),c=s.charCodeAt(s.length-1)-0xac00;return c>=0&&c<11172&&c%28?a:b};
+const blank=k=>F[k].b||F[k].op?.join('/')||F[k].k;
+const parts=()=>P[cur].t.split(/(\{[^}]+\})/).map(s=>{
+ if(s[0]!=='{')return{s};
+ const[k,j]=s.slice(1,-1).split(':'),x=(v[k]||'').trim();
+ return{s:x||'['+blank(k)+']',k:x?'b':'mark',j:j?(x?josa(x,j):josa(blank(k),j)):''}});
+const blanks=()=>P[cur].f.filter(k=>!(v[k]||'').trim()).length;
+function show(){
+ const o=$('text');o.textContent='';
+ for(const p of parts()){if(p.k){const e=document.createElement(p.k);e.textContent=p.s;o.append(e,p.j)}else o.append(p.s)}
+ clearTimeout(timer);$('copy').className='copy';$('copy').textContent='눌러서 복사하기';
+ const n=blanks();$('msg').textContent=n?`빈칸이 ${n}개 남았어요.`:'완성! 이제 복사하세요.';
+}
+const btns=(k,a)=>`<div class="ch" data-k="${k}">${a.map(x=>`<button type="button" data-v="${x}" aria-pressed="${v[k]===x}">${x}</button>`).join('')}</div>`;
+function draw(){
+ const p=P[cur];$('h').textContent=p.h;$('why').textContent=p.w;
+ $('nav').innerHTML=P.map((x,i)=>`<a href="#p${i+1}"${i===cur?' aria-current="page"':''}>${i+1}. ${x.n}</a>`).join('');
+ $('nav').children[cur].scrollIntoView({block:'nearest',inline:'center'});
+ $('form').innerHTML=p.f.map(k=>{const f=F[k];
+  if(f.op)return`<div role="group" aria-label="${f.k}"><label>${f.k}</label>${btns(k,f.op)}</div>`;
+  if(f.se)return`<div><label for="f-${k}">${f.k}</label><select id="f-${k}" data-k="${k}"><option value="">고르기</option>${R.map(r=>`<option>${r}</option>`).join('')}</select></div>`;
+  return`<div><label for="f-${k}">${f.k}</label><input id="f-${k}" data-k="${k}" maxlength="50" autocomplete="off" placeholder="예: ${f.ex}${f.hint?' ('+f.hint+')':''}">${f.ch?btns(k,f.ch):''}</div>`}).join('');
+ for(const e of $('form').querySelectorAll('input,select'))e.value=v[e.dataset.k]||'';
+ show();
+}
+const press=k=>{for(const b of $('form').querySelectorAll(`.ch[data-k=${k}] button`))b.setAttribute('aria-pressed',v[k]===b.dataset.v)};
+$('form').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;v[k]=e.target.value;press(k);save();show()});
+$('form').addEventListener('click',e=>{const b=e.target.closest('.ch button');if(!b)return;const k=b.parentNode.dataset.k;v[k]=v[k]===b.dataset.v?'':b.dataset.v;const i=$('f-'+k);if(i)i.value=v[k];press(k);save();show()});
+$('copy').onclick=async()=>{
+ const s=parts().map(p=>p.s+(p.j||'')).join('');let ok=false;
+ try{await navigator.clipboard.writeText(s);ok=true}catch{
+  const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;top:0;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}
+ if(ok){const n=blanks();$('copy').className='copy ok';$('copy').textContent='복사했어요!';
+  $('msg').textContent=n?`AI 창에 붙여 넣고 [ ] ${n}곳을 바꿔 주세요.`:'AI 창을 길게 눌러 붙여 넣으세요.';
+  timer=setTimeout(()=>{$('copy').className='copy';$('copy').textContent='다시 복사하기'},3000)}
+ else{const r=document.createRange();r.selectNodeContents($('text'));const g=getSelection();g.removeAllRanges();g.addRange(r);$('msg').textContent='자동 복사가 막혀 있어요. 선택된 글을 길게 눌러 복사하세요.'}
+};
+$('reset').onclick=()=>{
+ if(old){v=old;old=null;$('reset').textContent='다음 친구 차례 (모두 지우기)'}
+ else{old=v;v={};$('reset').textContent='되돌리기';setTimeout(()=>{old=null;$('reset').textContent='다음 친구 차례 (모두 지우기)'},8000);
+  if(cur)location.hash='p1'}
+ save();draw();scrollTo(0,0)};
+const route=()=>{const m=/^#p([1-6])$/.exec(location.hash);cur=m?m[1]-1:0;draw()};
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const start=d=>{try{v=JSON.parse(localStorage.getItem(KEY))||{}}catch{}if(d&&d.v)v=d.v;route()};
+window.claude?.hot?.snapshot?.(()=>({v}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
